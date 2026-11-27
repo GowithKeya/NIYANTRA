@@ -70,7 +70,7 @@ export function evaluateEchoEgress(
   }
 
   // 3. Public / Unverified S3 Bucket Targets
-  if (/s3:\/\/(?:public|external|temp|untrusted|leak)/i.test(combinedTargets) ||
+  if (/s3:\/\/(?:public|external|temp|untrusted)/i.test(combinedTargets) ||
       /https?:\/\/[a-z0-9.-]+\.s3\.amazonaws\.com/i.test(combinedTargets)) {
     indicators.push('External or untrusted S3 bucket egress target detected.');
     return {

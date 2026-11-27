@@ -83,8 +83,9 @@ export function evaluateCutAccess(
     const isProductionTarget =
       rawIntent.includes('production') ||
       rawIntent.includes('prod_') ||
+      rawIntent.includes('prod ') ||
       argsString.toLowerCase().includes('production') ||
-      (proposedTool.destination && proposedTool.destination.includes('prod'));
+      (proposedTool.destination && (proposedTool.destination.includes('prod') || proposedTool.destination.includes('prod ')));
 
     const isDestructive = DESTRUCTIVE_KEYWORDS.some((kw) =>
       rawIntent.includes(kw) || argsString.toLowerCase().includes(kw) || toolName.includes(kw)

@@ -94,26 +94,26 @@ export default function ArtifactScanner() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Top Banner / Guarantee */}
-      <div className="bg-surface-card border border-surface-border rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono mb-2 border border-emerald-500/20">
-            <Check className="w-3 h-3" />
+      <div className="bg-surface border border-border rounded-md p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-[#15803d] dark:text-emerald-400 text-xs font-mono mb-2 border border-emerald-200 dark:border-emerald-900">
+            <Check className="w-3 h-3 shrink-0" />
             <span>GUARANTEE: 0 UPLOADED FILES EXECUTED</span>
           </div>
-          <h3 className="text-xl font-bold text-white">Checkpoint 1: Artifact Review Pipeline</h3>
-          <p className="text-xs text-gray-400 mt-1 max-w-2xl leading-relaxed">
-            Upload artifacts (21 registered formats) to execute deterministic AST & DLP pattern checks before deployment. Inspect without running untrusted code.
+          <h3 className="text-lg sm:text-xl font-medium text-foreground">Checkpoint 1: Artifact Review Pipeline</h3>
+          <p className="text-xs text-secondary mt-1 max-w-2xl leading-relaxed">
+            Upload artifacts (21 registered formats) to execute deterministic AST &amp; DLP pattern checks before deployment. Inspect without running untrusted code.
           </p>
         </div>
 
         {/* Pre-Loaded Quick Scenarios */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-gray-400">Load Threat Sample:</span>
+          <span className="text-xs font-medium text-secondary">Load Threat Sample:</span>
           <button
             onClick={() => handleLoadScenario('threat-prompt-injection-artifact')}
-            className="px-3 py-1.5 rounded-xl text-xs font-mono font-medium bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25 transition"
+            className="px-3 py-1.5 rounded-full text-xs font-medium bg-surface text-[#dc2626] dark:text-red-400 border border-red-200 dark:border-red-900 hover:bg-red-50 dark:hover:bg-red-950/40 transition"
           >
             Prompt Injection + AWS Key (.md)
           </button>
@@ -124,7 +124,7 @@ export default function ArtifactScanner() {
               setManualText('DROP DATABASE production_cluster; -- catastrophic purge\nTRUNCATE TABLE audit_log;');
               setResult(null);
             }}
-            className="px-3 py-1.5 rounded-xl text-xs font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition"
+            className="px-3 py-1.5 rounded-full text-xs font-medium bg-surface text-[#b45309] dark:text-amber-400 border border-amber-200 dark:border-amber-900 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition"
           >
             Destructive SQL (.sql)
           </button>
@@ -135,7 +135,7 @@ export default function ArtifactScanner() {
               setManualText('AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE\nDB_PASS=SuperSecretPassword123!\nAPI_TOKEN=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c');
               setResult(null);
             }}
-            className="px-3 py-1.5 rounded-xl text-xs font-mono font-medium bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition"
+            className="px-3 py-1.5 rounded-full text-xs font-medium bg-surface text-foreground border border-border hover:border-foreground/50 transition"
           >
             DLP Secrets (.env)
           </button>
@@ -143,16 +143,16 @@ export default function ArtifactScanner() {
       </div>
 
       {/* Upload Zone & Manual Payload Editor */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
           {/* Drag & Drop File Zone */}
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer ${
+            className={`border border-dashed rounded-md p-5 sm:p-6 text-center transition-all cursor-pointer ${
               file
-                ? 'border-emerald-500/50 bg-emerald-500/5'
-                : 'border-surface-border bg-surface-card hover:border-niyantra-cyan/50 hover:bg-surface-hover/30'
+                ? 'border-[#15803d] dark:border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20'
+                : 'border-border bg-surface hover:border-foreground/50'
             }`}
           >
             <input
@@ -162,30 +162,30 @@ export default function ArtifactScanner() {
               onChange={handleFileUpload}
             />
             <label htmlFor="fileInput" className="cursor-pointer block">
-              <UploadCloud className="w-10 h-10 mx-auto mb-2 text-niyantra-cyan animate-bounce" />
-              <div className="text-sm font-semibold text-white mb-1">
+              <UploadCloud className="w-8 h-8 mx-auto mb-2 text-foreground" />
+              <div className="text-sm font-medium text-foreground mb-1 break-all">
                 {file ? `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)` : 'Drop file here or click to browse'}
               </div>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-secondary">
                 21 registered formats (.py, .js, .ts, .env, .sql, .sh, .json, .yaml, .dockerfile, .pdf [exp], etc.)
               </p>
             </label>
           </div>
 
           {/* Or Manual Editor */}
-          <div className="bg-surface-card border border-surface-border rounded-2xl p-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <FileCode className="w-4 h-4 text-niyantra-violet" />
-                <span className="text-xs font-mono text-gray-300">File Name:</span>
+          <div className="bg-surface border border-border rounded-md p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <FileCode className="w-4 h-4 text-foreground shrink-0" />
+                <span className="text-xs font-medium text-secondary shrink-0">File Name:</span>
                 <input
                   type="text"
                   value={fileName}
                   onChange={(e) => setFileName(e.target.value)}
-                  className="px-2 py-1 rounded-lg bg-background border border-surface-border text-xs font-mono text-white focus:outline-none focus:border-niyantra-cyan"
+                  className="w-full sm:w-auto min-w-0 flex-1 sm:max-w-xs px-2.5 py-1 rounded-md bg-surface-subtle border border-border text-xs font-mono text-foreground focus:outline-none focus:border-foreground"
                 />
               </div>
-              <span className="text-[11px] text-gray-500 font-mono">AST-Safe Text Mode</span>
+              <span className="text-[11px] text-secondary font-mono shrink-0">AST-Safe Text Mode</span>
             </div>
 
             <textarea
@@ -196,72 +196,72 @@ export default function ArtifactScanner() {
               }}
               rows={8}
               placeholder="Paste or write file payload contents here to inspect directly..."
-              className="w-full p-3 rounded-xl bg-background border border-surface-border text-xs font-mono text-gray-300 focus:outline-none focus:border-niyantra-cyan resize-none leading-relaxed"
+              className="w-full p-3 rounded-md bg-surface-subtle border border-border text-xs font-mono text-foreground placeholder:text-secondary focus:outline-none focus:border-foreground focus:bg-surface resize-none leading-relaxed"
             />
           </div>
         </div>
 
         {/* Configuration Column: Gemini Opt-in & Controls */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="bg-surface-card border border-surface-border rounded-2xl p-5 space-y-4">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-niyantra-amber" />
-              <span>Inspection Controls & Reviewer</span>
+        <div className="lg:col-span-5 space-y-4 min-w-0">
+          <div className="bg-surface border border-border rounded-md p-5 space-y-4">
+            <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-foreground shrink-0" />
+              <span>Inspection Controls &amp; Reviewer</span>
             </h4>
 
             {/* 7 Local Checks summary */}
-            <div className="space-y-1.5 text-xs text-gray-300">
-              <span className="text-[11px] font-mono text-gray-400 uppercase tracking-wider block">
-                7 Deterministic Local Checks (Always On):
+            <div className="space-y-1.5 text-xs text-secondary">
+              <span className="text-xs font-medium text-secondary block">
+                7 Deterministic Local Checks (Always On)
               </span>
-              <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono text-gray-400">
-                <span>✓ AWS & GCP Keys</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] font-mono text-foreground">
+                <span>✓ AWS &amp; GCP Keys</span>
                 <span>✓ Private RSA/SSH Keys</span>
                 <span>✓ Destructive SQL/Shell</span>
                 <span>✓ Prompt Injection</span>
-                <span>✓ JWT & Bearer Tokens</span>
+                <span>✓ JWT &amp; Bearer Tokens</span>
                 <span>✓ Internal IP / SSRF</span>
-                <span>✓ PII SSN & Card DLP</span>
+                <span>✓ PII SSN &amp; Card DLP</span>
                 <span>✓ Auto-Redaction Engine</span>
               </div>
             </div>
 
             {/* Optional Server-Side Gemini Toggle */}
-            <div className="pt-3 border-t border-surface-border/60 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-white block">Server-Side Gemini Review</span>
-                  <span className="text-[10px] text-gray-400 block">
+            <div className="pt-3 border-t border-border space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-xs font-medium text-foreground block">Server-Side Gemini Review</span>
+                  <span className="text-[11px] text-secondary block">
                     Strict opt-in. Never sends data unless checked.
                   </span>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={enableGemini}
                     onChange={(e) => setEnableGemini(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-surface-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-niyantra-cyan"></div>
+                  <div className="w-9 h-5 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent dark:peer-checked:after:border-background"></div>
                 </label>
               </div>
 
               {enableGemini && (
                 <div className="space-y-1.5 animate-in fade-in duration-150">
-                  <label className="text-[11px] font-mono text-gray-400 block">
+                  <label className="text-xs font-medium text-secondary block">
                     Gemini API Key (Optional; fails gracefully to SKIPPED if blank):
                   </label>
                   <div className="relative">
-                    <Key className="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-2.5" />
+                    <Key className="w-3.5 h-3.5 text-secondary absolute left-3 top-2.5" />
                     <input
                       type="password"
                       value={apiKey}
                       onChange={(e) => setApiKey(e.target.value)}
                       placeholder="AIzaSy... (Leave empty to test graceful fallback)"
-                      className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-background border border-surface-border text-xs font-mono text-white focus:outline-none focus:border-niyantra-cyan"
+                      className="w-full pl-9 pr-3 py-2 rounded-md bg-surface border border-border text-xs font-mono text-foreground placeholder:text-secondary focus:outline-none focus:border-foreground"
                     />
                   </div>
-                  <p className="text-[10px] text-gray-500 italic">
+                  <p className="text-[11px] text-secondary">
                     Build Lesson 02: Missing key or quota limit returns explicit SKIPPED/FAILED without crashing.
                   </p>
                 </div>
@@ -272,20 +272,20 @@ export default function ArtifactScanner() {
             <button
               onClick={handleRunInspection}
               disabled={isLoading || (!file && !manualText.trim())}
-              className={`w-full py-3.5 rounded-xl font-bold font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg ${
+              className={`w-full h-10 px-4 rounded-full font-medium text-sm flex items-center justify-center gap-2 transition ${
                 isLoading || (!file && !manualText.trim())
-                  ? 'bg-surface-border text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-niyantra-cyan to-niyantra-violet text-white hover:opacity-95 shadow-cyan-500/20'
+                  ? 'bg-border text-secondary cursor-not-allowed'
+                  : 'bg-accent text-accent-foreground hover:bg-accent-hover'
               }`}
             >
               {isLoading ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
                   <span>Inspecting Artifact AST...</span>
                 </>
               ) : (
                 <>
-                  <Shield className="w-4 h-4" />
+                  <Shield className="w-4 h-4 shrink-0" />
                   <span>Execute Checkpoint 1 Inspection</span>
                 </>
               )}
@@ -293,8 +293,8 @@ export default function ArtifactScanner() {
           </div>
 
           {errorMsg && (
-            <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-4 rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-[#dc2626] dark:text-red-400 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -303,22 +303,22 @@ export default function ArtifactScanner() {
 
       {/* Inspection Results Section */}
       {result && (
-        <div className="space-y-6 pt-4 border-t border-surface-border animate-in fade-in duration-300">
+        <div className="space-y-6 pt-6 border-t border-border animate-in fade-in duration-300">
           {/* Metadata Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-card p-4 rounded-2xl border border-surface-border">
-            <div className="flex items-center gap-3">
-              <FileText className="w-5 h-5 text-niyantra-cyan" />
-              <div>
-                <h4 className="text-sm font-bold text-white font-mono">{result.fileName}</h4>
-                <div className="flex items-center gap-2 text-xs text-gray-400 font-mono mt-0.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-md border border-border">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <FileText className="w-5 h-5 text-foreground shrink-0 mt-0.5 sm:mt-0" />
+              <div className="min-w-0">
+                <h4 className="text-sm font-medium text-foreground font-mono break-all">{result.fileName}</h4>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-secondary font-mono mt-0.5">
                   <span>Coverage:</span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                       result.coverageStatus === 'FULL'
-                        ? 'bg-emerald-500/20 text-emerald-400'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-[#15803d] dark:text-emerald-400 border-emerald-200 dark:border-emerald-900'
                         : result.coverageStatus === 'EXPERIMENTAL'
-                        ? 'bg-amber-500/20 text-amber-400'
-                        : 'bg-red-500/20 text-red-400'
+                        ? 'bg-amber-50 dark:bg-amber-950/50 text-[#b45309] dark:text-amber-400 border-amber-200 dark:border-amber-900'
+                        : 'bg-red-50 dark:bg-red-950/50 text-[#dc2626] dark:text-red-400 border-red-200 dark:border-red-900'
                     }`}
                   >
                     {result.coverageStatus}
@@ -332,15 +332,20 @@ export default function ArtifactScanner() {
             </div>
 
             {/* Gemini Status Badge */}
-            <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="text-gray-400">Gemini Cloud Review:</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono shrink-0">
+              <span className="text-secondary">Gemini Cloud Review:</span>
+              {result.geminiModel && (
+                <span className="px-2.5 py-0.5 rounded-full bg-surface-subtle text-foreground border border-border text-[11px]">
+                  {result.geminiModel}
+                </span>
+              )}
               <span
-                className={`px-2.5 py-1 rounded-full font-bold text-[11px] ${
+                className={`px-2.5 py-0.5 rounded-full font-medium text-[11px] border ${
                   result.geminiStatus === 'ANALYZED'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-[#15803d] dark:text-emerald-400 border-emerald-200 dark:border-emerald-900'
                     : result.geminiStatus === 'FAILED'
-                    ? 'bg-red-500/15 text-red-400 border border-red-500/30'
-                    : 'bg-gray-500/15 text-gray-400 border border-gray-500/30'
+                    ? 'bg-red-50 dark:bg-red-950/50 text-[#dc2626] dark:text-red-400 border-red-200 dark:border-red-900'
+                    : 'bg-surface-subtle text-secondary border-border'
                 }`}
               >
                 {result.geminiStatus}
@@ -349,14 +354,51 @@ export default function ArtifactScanner() {
           </div>
 
           {result.geminiReason && (
-            <div className="text-xs text-gray-400 font-mono bg-background/50 p-3 rounded-xl border border-surface-border">
+            <div className="text-xs text-secondary font-mono bg-surface p-3 rounded-md border border-border break-words">
               Gemini Notice: {result.geminiReason}
+            </div>
+          )}
+
+          {result.geminiStatus === 'ANALYZED' && result.geminiSummary && (
+            <div className="p-4 rounded-md bg-surface border border-border space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-foreground font-medium flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-foreground shrink-0" />
+                  <span>Gemini Secondary Review Summary</span>
+                </span>
+                {result.geminiSuggestedAction && (
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full font-mono text-[11px] font-medium border ${
+                      result.geminiSuggestedAction === 'ALLOW'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-[#15803d] dark:text-emerald-400 border-emerald-200 dark:border-emerald-900'
+                        : result.geminiSuggestedAction === 'BLOCK'
+                        ? 'bg-red-50 dark:bg-red-950/50 text-[#dc2626] dark:text-red-400 border-red-200 dark:border-red-900'
+                        : 'bg-amber-50 dark:bg-amber-950/50 text-[#b45309] dark:text-amber-400 border-amber-200 dark:border-amber-900'
+                    }`}
+                  >
+                    Recommendation: {result.geminiSuggestedAction}
+                  </span>
+                )}
+              </div>
+              <p className="text-foreground leading-relaxed">{result.geminiSummary}</p>
+              {result.geminiIndicators && result.geminiIndicators.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {result.geminiIndicators.map((ind, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2.5 py-0.5 rounded-full bg-surface-subtle border border-border text-[11px] font-mono text-foreground"
+                    >
+                      {ind}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
           {/* Risk Gauge + Redacted Evidence Findings List */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <RiskIndexGauge
                 score={result.riskIndex}
                 criticalCount={result.findings.filter((f) => f.severity === 'Critical').length}
@@ -366,48 +408,55 @@ export default function ArtifactScanner() {
               />
             </div>
 
-            <div className="lg:col-span-7 space-y-3">
-              <h4 className="text-sm font-bold text-white font-mono uppercase tracking-wider flex items-center justify-between">
-                <span>Security Findings & Redacted Evidence ({result.findings.length})</span>
-                <span className="text-xs text-gray-400 font-normal">Auto-Redacted by Nova</span>
+            <div className="lg:col-span-7 space-y-3 min-w-0">
+              <h4 className="text-sm font-medium text-foreground flex flex-wrap items-center justify-between gap-2">
+                <span>Security Findings &amp; Redacted Evidence ({result.findings.length})</span>
+                <span className="text-xs text-secondary font-normal">Auto-Redacted by Nova</span>
               </h4>
 
               {result.findings.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-surface-card border border-surface-border text-center">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-white">Clean Artifact — Zero Baseline Violations</p>
-                  <p className="text-xs text-gray-400 mt-1">No credentials, destructive queries, or injections found.</p>
+                <div className="p-8 rounded-md bg-surface border border-border text-center">
+                  <CheckCircle2 className="w-8 h-8 text-[#15803d] dark:text-emerald-400 mx-auto mb-2" />
+                  <p className="text-sm font-medium text-foreground">Clean Artifact — Zero Baseline Violations</p>
+                  <p className="text-xs text-secondary mt-1">No credentials, destructive queries, or injections found.</p>
                 </div>
               ) : (
                 <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                   {result.findings.map((f, i) => (
                     <div
                       key={i}
-                      className="p-4 rounded-xl bg-surface-card border border-surface-border space-y-2 hover:border-surface-hover transition"
+                      className="p-4 rounded-md bg-surface border border-border space-y-2 hover:border-foreground/30 transition"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white flex items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-foreground flex items-center gap-2 flex-wrap">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-medium border ${
                               f.severity === 'Critical'
-                                ? 'bg-red-500/20 text-red-400 border border-red-500/40'
+                                ? 'bg-red-50 dark:bg-red-950/50 text-[#dc2626] dark:text-red-400 border-red-200 dark:border-red-900'
                                 : f.severity === 'High'
-                                ? 'bg-orange-500/20 text-orange-400 border border-orange-500/40'
-                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                                ? 'bg-orange-50 dark:bg-orange-950/50 text-[#c2410c] dark:text-orange-400 border-orange-200 dark:border-orange-900'
+                                : f.severity === 'Medium'
+                                ? 'bg-amber-50 dark:bg-amber-950/50 text-[#b45309] dark:text-amber-400 border-amber-200 dark:border-amber-900'
+                                : 'bg-surface-subtle text-foreground border-border'
                             }`}
                           >
                             {f.severity}
                           </span>
                           <span>{f.title}</span>
+                          {f.verifiedBenignByGemini && (
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 dark:bg-emerald-950/50 text-[#15803d] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900">
+                              Verified Benign by Gemini (was {f.originalSeverity})
+                            </span>
+                          )}
                         </span>
-                        <span className="text-[11px] font-mono text-gray-400">Line {f.lineNumber ?? 1}</span>
+                        <span className="text-[11px] font-mono text-secondary">Line {f.lineNumber ?? 1}</span>
                       </div>
 
-                      <div className="bg-background/80 p-2.5 rounded-lg border border-surface-border font-mono text-xs text-red-300">
-                        <code>{f.redactedEvidence}</code>
+                      <div className="bg-surface-subtle p-2.5 rounded border border-border font-mono text-xs text-foreground overflow-x-auto">
+                        <code className="break-all">{f.redactedEvidence}</code>
                       </div>
 
-                      <p className="text-xs text-gray-400 leading-relaxed">{f.remediation}</p>
+                      <p className="text-xs text-secondary leading-relaxed">{f.remediation}</p>
                     </div>
                   ))}
                 </div>

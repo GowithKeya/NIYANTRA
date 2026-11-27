@@ -48,28 +48,28 @@ export default function ReportExporter({ result }: ReportExporterProps) {
   };
 
   return (
-    <div className="bg-surface-card border border-surface-border rounded-2xl p-6 shadow-xl space-y-4">
+    <div className="bg-surface border border-border rounded-md p-5 sm:p-6 space-y-4">
       {/* Header & Tab Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h4 className="text-sm font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-            <Download className="w-4 h-4 text-niyantra-cyan" />
-            <span>Compliance & Remediation Exports</span>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+            <Download className="w-4 h-4 text-foreground shrink-0" />
+            <span>Compliance &amp; Remediation Exports</span>
           </h4>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-secondary mt-1">
             Standardized SARIF v2.1.0 for GitHub / GitLab Code Scanning, Markdown for tickets, and JSON for SIEM ingestion.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Format Tabs */}
-          <div className="flex p-1 bg-background rounded-xl border border-surface-border">
+          <div className="flex flex-wrap p-1 bg-surface-subtle rounded-full border border-border">
             <button
               onClick={() => setActiveFormat('sarif')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium transition flex items-center gap-1.5 ${
                 activeFormat === 'sarif'
-                  ? 'bg-niyantra-purple text-white shadow-md'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-secondary hover:text-foreground'
               }`}
             >
               <FileCode className="w-3.5 h-3.5" />
@@ -77,10 +77,10 @@ export default function ReportExporter({ result }: ReportExporterProps) {
             </button>
             <button
               onClick={() => setActiveFormat('json')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium transition flex items-center gap-1.5 ${
                 activeFormat === 'json'
-                  ? 'bg-niyantra-purple text-white shadow-md'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-secondary hover:text-foreground'
               }`}
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -88,10 +88,10 @@ export default function ReportExporter({ result }: ReportExporterProps) {
             </button>
             <button
               onClick={() => setActiveFormat('markdown')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium transition flex items-center gap-1.5 ${
                 activeFormat === 'markdown'
-                  ? 'bg-niyantra-purple text-white shadow-md'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-secondary hover:text-foreground'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -102,14 +102,15 @@ export default function ReportExporter({ result }: ReportExporterProps) {
           {/* Action Buttons */}
           <button
             onClick={handleCopy}
-            className="p-2 rounded-xl bg-surface-hover text-gray-300 hover:text-white border border-surface-border transition flex items-center gap-1 text-xs"
+            className="h-9 px-3 rounded-full bg-surface text-foreground hover:bg-surface-subtle border border-border transition flex items-center gap-1 text-xs"
             title="Copy Report"
+            aria-label="Copy Report"
           >
-            {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#15803d] dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
           <button
             onClick={handleDownload}
-            className="px-4 py-2 rounded-xl bg-niyantra-cyan/20 border border-niyantra-cyan/40 text-niyantra-cyan font-bold hover:bg-niyantra-cyan/30 transition flex items-center gap-1.5 text-xs font-mono"
+            className="h-9 px-4 rounded-full bg-accent text-accent-foreground font-medium hover:bg-accent-hover transition flex items-center gap-1.5 text-xs"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download .{activeFormat === 'markdown' ? 'md' : activeFormat}</span>
@@ -119,7 +120,7 @@ export default function ReportExporter({ result }: ReportExporterProps) {
 
       {/* Code / Content Viewer */}
       <div className="relative">
-        <pre className="p-4 rounded-xl bg-background border border-surface-border text-[11px] font-mono text-gray-300 overflow-x-auto max-h-72 leading-relaxed selection:bg-purple-900">
+        <pre className="p-4 rounded-md bg-surface-subtle border border-border text-[11px] font-mono text-foreground overflow-x-auto max-h-72 leading-relaxed">
           {getReportContent()}
         </pre>
       </div>

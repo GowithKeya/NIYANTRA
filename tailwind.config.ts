@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,25 +10,43 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#130924",
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        primary: "var(--accent)",
+        secondary: "var(--muted)",
+        tertiary: "var(--border)",
+        neutral: "var(--background)",
+        border: "var(--border)",
         surface: {
-          DEFAULT: "#1a0f30",
-          card: "#1e1338",
-          hover: "#281a4d",
-          border: "#33215c",
+          DEFAULT: "var(--surface)",
+          card: "var(--surface)",
+          subtle: "var(--surface-subtle)",
+          hover: "var(--surface-hover)",
+          border: "var(--border)",
+        },
+        accent: {
+          DEFAULT: "var(--accent)",
+          foreground: "var(--accent-fg)",
+          hover: "var(--accent-hover)",
         },
         niyantra: {
-          purple: "#7c3aed",
-          violet: "#a855f7",
-          cyan: "#06b6d4",
-          emerald: "#10b981",
-          amber: "#f59e0b",
-          crimson: "#ef4444",
+          ink: "var(--foreground)",
+          muted: "var(--muted)",
+          purple: "var(--accent)",
+          violet: "var(--muted)",
+          cyan: "var(--foreground)",
+          emerald: "#15803d",
+          amber: "#b45309",
+          crimson: "#dc2626",
         },
       },
+      boxShadow: {
+        hairline: "var(--shadow-hairline)",
+        soft: "var(--shadow-soft)",
+      },
       fontFamily: {
-        mono: ["var(--font-geist-mono)", "JetBrains Mono", "Courier New", "monospace"],
-        sans: ["var(--font-geist-sans)", "Inter", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: ["var(--font-geist-sans)", "system-ui", "-apple-system", "sans-serif"],
       },
       keyframes: {
         pulseSlow: {

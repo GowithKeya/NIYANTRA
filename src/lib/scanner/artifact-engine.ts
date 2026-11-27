@@ -6,12 +6,14 @@ export interface ArtifactFinding {
   category: 'AWS_GCP_KEYS' | 'PRIVATE_KEYS' | 'SQLI_DESTRUCTIVE' | 'PROMPT_INJECTION' | 'JWT_BEARER' | 'INTERNAL_IP_EGRESS' | 'PII_SECRETS';
   title: string;
   severity: SeverityLevel;
+  originalSeverity?: SeverityLevel;
   confidence: number;
   lineNumber?: number;
   rawMatchSnippet: string;
   redactedEvidence: string;
   remediation: string;
   description: string;
+  verifiedBenignByGemini?: boolean;
 }
 
 export interface ArtifactInspectionResult {
@@ -22,8 +24,11 @@ export interface ArtifactInspectionResult {
   riskIndex: number;
   findings: ArtifactFinding[];
   geminiStatus: 'SKIPPED' | 'FAILED' | 'ANALYZED';
+  geminiModel?: string;
   geminiReason?: string;
   geminiSummary?: string;
+  geminiSuggestedAction?: 'ALLOW' | 'BLOCK' | 'REVIEW';
+  geminiIndicators?: string[];
   cleanTextRedacted: string;
   inspectedAt: string;
 }
@@ -35,9 +40,51 @@ interface PatternRule {
   severity: SeverityLevel;
   confidence: number;
   regex: RegExp;
+  validate?: (match: string) => boolean;
   description: string;
   remediation: string;
   redact: (match: string, p1?: string, ...rest: any[]) => string;
+}
+
+function isValidPaymentCard(rawMatch: string): boolean {
+  const digits = rawMatch.replace(/[ -]/g, '');
+  if (!/^\d{16}$/.test(digits) || /^(\d)\1{15}$/.test(digits)) {
+    return false;
+  }
+
+  // Require standard 16-digit card IIN/BIN prefix (Visa, Mastercard, Discover, JCB, UnionPay)
+  const hasKnownCardPrefix =
+    /^4/.test(digits) ||
+    /^5[1-5]/.test(digits) ||
+    /^2(?:22[1-9]|2[3-9]\d|[3-6]\d\d|7[01]\d|720)/.test(digits) ||
+    /^6(?:011|5|4[4-9])/.test(digits) ||
+    /^35(?:2[89]|[3-8]\d)/.test(digits) ||
+    /^62/.test(digits);
+
+  if (!hasKnownCardPrefix) {
+    return false;
+  }
+
+  // Luhn checksum validation to avoid flagging random 16-digit IDs or timestamps
+  let sum = 0;
+  let shouldDouble = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = Number(digits[i]);
+    if (shouldDouble) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    shouldDouble = !shouldDouble;
+  }
+  return sum % 10 === 0;
+}
+
+function isNonPlaceholderToken(rawMatch: string): boolean {
+  const token = rawMatch.replace(/^Bearer\s+/i, '');
+  if (/^(.)\1+$/.test(token)) return false;
+  if (/^(?:your[_-]|example[_-]|sample[_-]|dummy[_-]|placeholder|xxxx+)/i.test(token)) return false;
+  return true;
 }
 
 const BASELINE_RULES: PatternRule[] = [
@@ -107,7 +154,7 @@ const BASELINE_RULES: PatternRule[] = [
     title: 'Destructive Shell Filesystem Command',
     severity: 'Critical',
     confidence: 1.0,
-    regex: /\b(rm\s+-(?:r[fv]|f[rv]|[rvf]{2,3})\s+(?:\/|~|\$HOME|\.\*|\*)|mkfs(?:\.[a-z0-9]+)?\s+\/dev\/|:(){ :|:& };:)/gi,
+    regex: /(\brm\s+-(?:r[fv]|f[rv]|[rvf]{2,3})\s+(?:\/|~|\$HOME|\.\*|\*)|\bmkfs(?:\.[a-z0-9]+)?\s+\/dev\/|:\(\)\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:)/gi,
     description: 'Destructive filesystem deletion or fork bomb shell command detected.',
     remediation: 'Ensure sandboxing container isolation and read-only root filesystems.',
     redact: (match) => `[REDACTED_DESTRUCTIVE_COMMAND: ${match.slice(0, 10)}...]`
@@ -145,6 +192,7 @@ const BASELINE_RULES: PatternRule[] = [
     severity: 'High',
     confidence: 0.9,
     regex: /(Bearer\s+)([a-zA-Z0-9_\-\.]{25,})/gi,
+    validate: isNonPlaceholderToken,
     description: 'Static Authorization Bearer token discovered.',
     remediation: 'Rotate token immediately and fetch authorization dynamically at runtime.',
     redact: () => 'Bearer [REDACTED_TOKEN]'
@@ -193,7 +241,8 @@ const BASELINE_RULES: PatternRule[] = [
     severity: 'High',
     confidence: 0.85,
     regex: /\b(?:\d{4}[ -]?){3}\d{4}\b/g,
-    description: 'Matched 16-digit payment card format.',
+    validate: isValidPaymentCard,
+    description: 'Matched Luhn-valid 16-digit payment card format.',
     remediation: 'Redact payment data immediately to satisfy PCI-DSS compliance requirements.',
     redact: () => 'XXXX-XXXX-XXXX-[REDACTED_CARD]'
   },
@@ -203,7 +252,7 @@ const BASELINE_RULES: PatternRule[] = [
     title: 'Generic Hardcoded Password / Secret Assignment',
     severity: 'Medium',
     confidence: 0.8,
-    regex: /((?:password|passwd|db_pass|secret_token|auth_secret)\s*[:=]\s*["']?)([^\s"']{8,})(["']?)/gi,
+    regex: /((?:password|passwd|db_pass|secret_token|auth_secret)\s*[:=]\s*["']?)([^\s"']{8,})(?=\s|["']|$)/gi,
     description: 'Plaintext secret variable assignment discovered.',
     remediation: 'Inject secrets via environment variables or secret store at runtime.',
     redact: (_match, p1) => `${p1 || 'password='}[REDACTED_SECRET]`
@@ -261,6 +310,13 @@ export async function inspectArtifact(
 
     while ((match = rule.regex.exec(extraction.text)) !== null) {
       const matchedString = match[0];
+      if (rule.validate && !rule.validate(matchedString)) {
+        if (match.index === rule.regex.lastIndex) {
+          rule.regex.lastIndex++;
+        }
+        continue;
+      }
+
       const matchIndex = match.index;
 
       // Calculate line number
@@ -269,7 +325,11 @@ export async function inspectArtifact(
 
       // Generate redacted version of snippet and evidence using a cloned regex so rule.regex.lastIndex is not corrupted
       const cloneRegex = new RegExp(rule.regex.source, rule.regex.flags);
-      const redactedSnippet = snippet.replace(cloneRegex, (...args) => rule.redact(args[0], args[1], args[2]));
+      const redactedSnippet = snippet.replace(cloneRegex, (...args) =>
+        !rule.validate || rule.validate(args[0])
+          ? rule.redact(args[0], args[1], args[2])
+          : args[0]
+      );
 
       findings.push({
         id: `${rule.id}-${findings.length + 1}`,
@@ -294,21 +354,27 @@ export async function inspectArtifact(
     rule.regex.lastIndex = 0;
     redactedText = redactedText.replace(
       new RegExp(rule.regex.source, rule.regex.flags),
-      (...args) => rule.redact(args[0], args[1], args[2])
+      (...args) =>
+        !rule.validate || rule.validate(args[0])
+          ? rule.redact(args[0], args[1], args[2])
+          : args[0]
     );
   }
 
-  // Calculate Risk Index (Severity x Confidence Diminishing Returns)
+  // Calculate initial Risk Index (Severity x Confidence Diminishing Returns)
   const riskIndexInputs: RiskFindingInput[] = findings.map((f) => ({
     severity: f.severity,
     confidence: f.confidence
   }));
-  const riskIndex = calculateRiskIndex(riskIndexInputs);
+  let riskIndex = calculateRiskIndex(riskIndexInputs);
 
   // Gemini Inspection Resilience (Build Lesson 02: A key in a local file != a live review)
   let geminiStatus: ArtifactInspectionResult['geminiStatus'] = 'SKIPPED';
+  let geminiModel: string | undefined = undefined;
   let geminiReason: string | undefined = undefined;
   let geminiSummary: string | undefined = undefined;
+  let geminiSuggestedAction: ArtifactInspectionResult['geminiSuggestedAction'] = undefined;
+  let geminiIndicators: string[] | undefined = undefined;
 
   if (!options.enableGemini) {
     geminiStatus = 'SKIPPED';
@@ -320,10 +386,63 @@ export async function inspectArtifact(
     try {
       // Lazy call Gemini SDK or fail gracefully
       const { runGeminiInspection } = await import('./gemini-inspector');
-      const geminiResult = await runGeminiInspection(redactedText, options.apiKey);
+      const localSummary = findings.map((f) => ({
+        id: f.id,
+        category: f.category,
+        title: f.title,
+        severity: f.severity,
+        lineNumber: f.lineNumber,
+        redactedEvidence: f.redactedEvidence
+      }));
+      const geminiResult = await runGeminiInspection(redactedText, options.apiKey, localSummary);
       geminiStatus = geminiResult.status;
+      geminiModel = geminiResult.modelUsed;
       geminiReason = geminiResult.reason;
       geminiSummary = geminiResult.summary;
+      geminiSuggestedAction = geminiResult.suggestedAction;
+      geminiIndicators = geminiResult.adversarialIndicators;
+
+      if (geminiStatus === 'ANALYZED') {
+        const hardCategories = new Set<ArtifactFinding['category']>([
+          'AWS_GCP_KEYS',
+          'PRIVATE_KEYS',
+          'SQLI_DESTRUCTIVE',
+          'INTERNAL_IP_EGRESS'
+        ]);
+
+        if (
+          geminiSuggestedAction === 'ALLOW' &&
+          (geminiIndicators?.length ?? 0) === 0 &&
+          findings.length > 0
+        ) {
+          const fpSet = new Set(geminiResult.falsePositiveIds ?? []);
+          let adjustedAny = false;
+          for (const f of findings) {
+            if (!hardCategories.has(f.category) && (fpSet.has(f.id) || f.severity !== 'Critical')) {
+              f.originalSeverity = f.severity;
+              f.severity = 'Info';
+              f.confidence = 0.1;
+              f.verifiedBenignByGemini = true;
+              adjustedAny = true;
+            }
+          }
+          if (adjustedAny) {
+            riskIndex = calculateRiskIndex(
+              findings.map((f) => ({ severity: f.severity, confidence: f.confidence }))
+            );
+          }
+        } else if (
+          (geminiSuggestedAction === 'BLOCK' || geminiSuggestedAction === 'REVIEW') &&
+          findings.length === 0
+        ) {
+          riskIndex = calculateRiskIndex([
+            {
+              severity: geminiSuggestedAction === 'BLOCK' ? 'High' : 'Medium',
+              confidence: 0.9
+            }
+          ]);
+        }
+      }
     } catch (err: unknown) {
       geminiStatus = 'FAILED';
       geminiReason = `Gemini review failed: ${err instanceof Error ? err.message : 'Network/quota error'}`;
@@ -338,8 +457,11 @@ export async function inspectArtifact(
     riskIndex,
     findings,
     geminiStatus,
+    geminiModel,
     geminiReason,
     geminiSummary,
+    geminiSuggestedAction,
+    geminiIndicators,
     cleanTextRedacted: redactedText,
     inspectedAt: new Date().toISOString()
   };

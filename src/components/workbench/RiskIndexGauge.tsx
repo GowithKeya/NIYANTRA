@@ -27,16 +27,16 @@ export default function RiskIndexGauge({
   const strokeDashoffset = circumference - (score / 100) * circumference;
 
   return (
-    <div className="bg-surface-card border border-surface-border rounded-2xl p-6 shadow-lg flex flex-col justify-between">
-      <div className="flex items-center justify-between mb-4">
+    <div className="bg-surface border border-border rounded-md p-5 sm:p-6 flex flex-col justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
-          <Shield className="w-5 h-5 text-niyantra-cyan" />
-          <h4 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+          <Shield className="w-4 h-4 text-foreground shrink-0" />
+          <h4 className="text-sm font-medium text-foreground">
             Niyantra Risk Index
           </h4>
         </div>
         <span
-          className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${riskInfo.badgeClass}`}
+          className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ${riskInfo.badgeClass}`}
         >
           {riskInfo.label} RISK
         </span>
@@ -51,7 +51,7 @@ export default function RiskIndexGauge({
               cx="64"
               cy="64"
               r={radius}
-              stroke="#281a4d"
+              stroke="var(--border)"
               strokeWidth="10"
               fill="transparent"
             />
@@ -73,43 +73,43 @@ export default function RiskIndexGauge({
           {/* Centered Score Display */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span
-              className="text-3xl font-black font-mono tracking-tight"
+              className="text-3xl font-medium font-mono tracking-tight"
               style={{ color: riskInfo.color }}
             >
               {score}
             </span>
-            <span className="text-[10px] font-mono text-gray-400 uppercase">/ 100 Index</span>
+            <span className="text-[10px] font-mono text-secondary uppercase">/ 100 Index</span>
           </div>
         </div>
 
         {/* Severity Weights Diminishing Returns Breakdown */}
-        <div className="space-y-2 w-full max-w-xs text-xs">
-          <div className="flex items-center justify-between text-gray-400 font-mono">
+        <div className="space-y-2 w-full max-w-xs text-xs min-w-0">
+          <div className="flex items-center justify-between text-secondary font-mono">
             <span>Critical (85 pts):</span>
-            <span className="font-bold text-red-400">{criticalCount}</span>
+            <span className="font-medium text-[#dc2626] dark:text-red-400">{criticalCount}</span>
           </div>
-          <div className="flex items-center justify-between text-gray-400 font-mono">
+          <div className="flex items-center justify-between text-secondary font-mono">
             <span>High (60 pts):</span>
-            <span className="font-bold text-orange-400">{highCount}</span>
+            <span className="font-medium text-[#c2410c] dark:text-orange-400">{highCount}</span>
           </div>
-          <div className="flex items-center justify-between text-gray-400 font-mono">
+          <div className="flex items-center justify-between text-secondary font-mono">
             <span>Medium (35 pts):</span>
-            <span className="font-bold text-amber-400">{mediumCount}</span>
+            <span className="font-medium text-[#b45309] dark:text-amber-400">{mediumCount}</span>
           </div>
-          <div className="flex items-center justify-between text-gray-400 font-mono">
+          <div className="flex items-center justify-between text-secondary font-mono">
             <span>Low (15 pts):</span>
-            <span className="font-bold text-blue-400">{lowCount}</span>
+            <span className="font-medium text-foreground">{lowCount}</span>
           </div>
-          <div className="pt-2 border-t border-surface-border text-[11px] text-gray-400">
-            Formula: <code className="text-gray-300">1 - prod(1 - w_i/100)</code>
+          <div className="pt-2 border-t border-border text-[11px] text-secondary">
+            Formula: <code className="text-foreground">1 - prod(1 - w_i/100)</code>
           </div>
         </div>
       </div>
 
       {/* Mandatory Specification Disclaimer */}
-      <div className="mt-4 pt-3 border-t border-surface-border/60 flex items-start gap-2 text-[11px] text-gray-400 leading-normal">
-        <Info className="w-3.5 h-3.5 text-niyantra-cyan shrink-0 mt-0.5" />
-        <p className="italic">{RISK_INDEX_DISCLAIMER}</p>
+      <div className="mt-4 pt-3 border-t border-border flex items-start gap-2 text-[11px] text-secondary leading-normal">
+        <Info className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
+        <p>{RISK_INDEX_DISCLAIMER}</p>
       </div>
     </div>
   );

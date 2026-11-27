@@ -75,63 +75,73 @@ export default function ChatbotVsNiyantra() {
   const [activeTab, setActiveTab] = useState<'all' | 'security' | 'governance'>('all');
 
   return (
-    <section className="w-full py-16 px-4 max-w-7xl mx-auto">
+    <section className="w-full py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-niyantra-cyan/10 border border-niyantra-cyan/20 text-niyantra-cyan text-xs font-mono mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>ARCHITECTURAL DIFFERENTIATION (SLIDE 04)</span>
+      <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-secondary text-xs font-medium mb-4">
+          <Sparkles className="w-3.5 h-3.5 text-foreground shrink-0" />
+          <span>Architectural Differentiation</span>
         </div>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-4">
+        <h2 className="text-2xl sm:text-3xl md:text-[39px] font-normal text-foreground tracking-tight leading-tight mb-4">
           Two Completely Different Jobs
         </h2>
-        <p className="text-gray-400 text-sm md:text-base leading-relaxed">
-          A conversational chatbot helps humans think and write. <strong className="text-white">NIYANTRA</strong> governs what autonomous agents are permitted to execute in production environments.
+        <p className="text-secondary text-sm md:text-base leading-relaxed">
+          A conversational chatbot helps humans think and write. <strong className="text-foreground font-medium">NIYANTRA</strong> governs what autonomous agents are permitted to execute in production environments.
         </p>
       </div>
 
       {/* Comparison Grid */}
-      <div className="bg-surface-card border border-surface-border rounded-3xl overflow-hidden shadow-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-12 border-b border-surface-border bg-surface-card/60 backdrop-blur-md">
-          <div className="p-5 md:col-span-3 text-xs font-mono font-bold text-gray-400 uppercase tracking-wider">
+      <div className="bg-surface border border-border rounded-md overflow-hidden shadow-hairline">
+        <div className="hidden md:grid md:grid-cols-12 border-b border-border bg-surface-subtle">
+          <div className="p-4 md:col-span-3 text-xs font-medium text-secondary">
             Evaluation Dimension
           </div>
-          <div className="p-5 md:col-span-4 border-t md:border-t-0 md:border-l border-surface-border flex items-center gap-2 text-sm font-bold text-gray-300">
-            <Bot className="w-4 h-4 text-gray-400" />
+          <div className="p-4 md:col-span-4 md:border-l border-border flex items-center gap-2 text-sm font-medium text-secondary">
+            <Bot className="w-4 h-4 text-secondary" />
             <span>General Purpose Chatbot</span>
           </div>
-          <div className="p-5 md:col-span-5 border-t md:border-t-0 md:border-l border-surface-border flex items-center gap-2 text-sm font-bold text-niyantra-cyan bg-niyantra-cyan/5">
-            <ShieldCheck className="w-4 h-4 text-niyantra-cyan" />
+          <div className="p-4 md:col-span-5 md:border-l border-border flex items-center gap-2 text-sm font-medium text-foreground">
+            <ShieldCheck className="w-4 h-4 text-foreground" />
             <span>NIYANTRA Security Checkpoint</span>
           </div>
         </div>
 
-        <div className="divide-y divide-surface-border/60">
+        <div className="divide-y divide-border">
           {COMPARISON_DATA.map((row, idx) => (
             <div
               key={idx}
-              className="grid grid-cols-1 md:grid-cols-12 group hover:bg-surface-hover/50 transition-colors"
+              className="grid grid-cols-1 md:grid-cols-12 hover:bg-surface-subtle transition-colors"
             >
               {/* Dimension Name */}
-              <div className="p-5 md:col-span-3 flex flex-col justify-center">
-                <span className="text-sm font-semibold text-white">{row.dimension}</span>
+              <div className="p-4 sm:p-5 md:col-span-3 flex flex-col justify-center bg-surface-subtle/60 md:bg-transparent">
+                <span className="text-sm font-medium text-foreground">{row.dimension}</span>
                 {row.niyantraAgent && (
-                  <span className="text-[11px] font-mono text-niyantra-violet mt-1">
+                  <span className="text-xs font-mono text-secondary mt-1">
                     Enforced by {row.niyantraAgent}
                   </span>
                 )}
               </div>
 
               {/* Chatbot Column */}
-              <div className="p-5 md:col-span-4 md:border-l border-surface-border/60 flex items-start gap-3 bg-red-950/5">
-                <XCircle className="w-4 h-4 text-red-400/80 shrink-0 mt-0.5" />
-                <p className="text-xs text-gray-400 leading-relaxed">{row.chatbot}</p>
+              <div className="p-4 sm:p-5 md:col-span-4 border-t md:border-t-0 md:border-l border-border flex items-start gap-3">
+                <XCircle className="w-4 h-4 text-[#dc2626] dark:text-red-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 min-w-0">
+                  <span className="md:hidden text-[11px] font-medium text-secondary block">
+                    General Purpose Chatbot
+                  </span>
+                  <p className="text-xs text-secondary leading-relaxed">{row.chatbot}</p>
+                </div>
               </div>
 
               {/* Niyantra Column */}
-              <div className="p-5 md:col-span-5 md:border-l border-surface-border/60 flex items-start gap-3 bg-niyantra-cyan/5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-gray-200 leading-relaxed font-medium">{row.niyantra}</p>
+              <div className="p-4 sm:p-5 md:col-span-5 border-t md:border-t-0 md:border-l border-border flex items-start gap-3">
+                <CheckCircle2 className="w-4 h-4 text-[#15803d] dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 min-w-0">
+                  <span className="md:hidden text-[11px] font-medium text-foreground block">
+                    NIYANTRA Security Checkpoint
+                  </span>
+                  <p className="text-xs text-foreground leading-relaxed">{row.niyantra}</p>
+                </div>
               </div>
             </div>
           ))}
@@ -139,13 +149,13 @@ export default function ChatbotVsNiyantra() {
       </div>
 
       {/* Interactive CTA to Dashboard */}
-      <div className="mt-12 text-center">
+      <div className="mt-10 sm:mt-12 text-center">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-niyantra-cyan via-niyantra-violet to-niyantra-purple text-white font-bold text-sm tracking-wide shadow-xl hover:shadow-cyan-500/20 hover:scale-[1.02] transition-all"
+          className="inline-flex items-center justify-center w-full sm:w-auto gap-2 h-10 px-6 rounded-full bg-accent text-accent-foreground hover:bg-accent-hover font-medium text-sm transition"
         >
           <span>Launch Dual-Checkpoint Governance Workspace</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 shrink-0" />
         </Link>
       </div>
     </section>

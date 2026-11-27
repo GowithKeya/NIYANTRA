@@ -54,28 +54,28 @@ export function getRiskLevel(score: number): {
   if (score >= 80) {
     return {
       label: 'CRITICAL',
-      color: '#ef4444',
-      badgeClass: 'bg-red-500/10 text-red-400 border-red-500/30'
+      color: '#dc2626',
+      badgeClass: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-400 dark:border-red-900'
     };
   }
   if (score >= 50) {
     return {
       label: 'HIGH',
-      color: '#f97316',
-      badgeClass: 'bg-orange-500/10 text-orange-400 border-orange-500/30'
+      color: '#ea580c',
+      badgeClass: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/50 dark:text-orange-400 dark:border-orange-900'
     };
   }
   if (score >= 20) {
     return {
       label: 'MEDIUM',
-      color: '#f59e0b',
-      badgeClass: 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+      color: '#d97706',
+      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-900'
     };
   }
   return {
     label: 'LOW',
-    color: '#10b981',
-    badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+    color: '#16a34a',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900'
   };
 }
 

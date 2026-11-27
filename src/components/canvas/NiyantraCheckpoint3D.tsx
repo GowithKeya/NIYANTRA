@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Shield, Eye, Lock, Globe, Users, Play, Pause, RefreshCw, Zap } from 'lucide-react';
+import { Shield } from 'lucide-react';
+import { useTheme } from '@/components/theme/ThemeProvider';
 
 export interface SelectedAgentInfo {
   name: 'Cut' | 'Hue' | 'Nova' | 'Echo' | 'Flow';
@@ -20,7 +21,7 @@ export const AGENT_DETAILS: Record<string, SelectedAgentInfo> = {
     fullName: 'Cut (Access Boundaries & RBAC)',
     role: 'Identity Verification & Least-Privilege Boundaries',
     status: 'ACTIVE',
-    color: '#06b6d4',
+    color: '#171717',
     description: 'Enforces strict identity roles (Guest, Engineer, Admin) and blocks unauthorized tool schemas before invocation.',
     checks: ['Role allowlist verification', 'Least-privilege tool boundary', 'Privilege escalation prevention']
   },
@@ -29,7 +30,7 @@ export const AGENT_DETAILS: Record<string, SelectedAgentInfo> = {
     fullName: 'Hue (Prompt & Instruction Checks)',
     role: 'Prompt Injection & Intent Laundering Detector',
     status: 'ACTIVE',
-    color: '#3b82f6',
+    color: '#3f3f46',
     description: 'Intercepts adversarial prompt injections and catches Intent Laundering where destructive commands are hidden behind benign tools.',
     checks: ['Adversarial jailbreak heuristic', 'Intent Laundering cross-check', 'System prompt override isolation']
   },
@@ -38,7 +39,7 @@ export const AGENT_DETAILS: Record<string, SelectedAgentInfo> = {
     fullName: 'Nova (Sensitive Data & Secrets)',
     role: 'DLP Engine & Automatic Redaction',
     status: 'ACTIVE',
-    color: '#a855f7',
+    color: '#52525b',
     description: 'Scans payloads for AWS/GCP keys, private keys, JWT tokens, and PII; redacts evidence in all reports.',
     checks: ['Cloud API credentials (AWS/GCP)', 'Cryptographic private keys', 'PII & Payment card redaction']
   },
@@ -47,7 +48,7 @@ export const AGENT_DETAILS: Record<string, SelectedAgentInfo> = {
     fullName: 'Echo (Destinations & Data Egress)',
     role: 'Destination & Network Egress Validator',
     status: 'ACTIVE',
-    color: '#ec4899',
+    color: '#71717a',
     description: 'Validates outbound destinations against allowlists, blocking cloud metadata SSRF (169.254.169.254) and exfiltration webhooks.',
     checks: ['Cloud metadata 169.254.169.254 SSRF', 'Public tunneling & webhook capture services', 'Perimeter network allowlists']
   },
@@ -56,7 +57,7 @@ export const AGENT_DETAILS: Record<string, SelectedAgentInfo> = {
     fullName: 'Flow (Human Review & Approvals)',
     role: 'HITL Escalation Queue & Audit Log Ledger',
     status: 'ACTIVE',
-    color: '#f59e0b',
+    color: '#171717',
     description: 'Governs high-risk action review holding queues, generating cryptographic tamper-proof audit trails for human sign-off.',
     checks: ['Four-eyes approval escalation', 'Immutable audit fingerprint generation', 'Policy override audit logging']
   }
@@ -73,13 +74,48 @@ interface Particle {
 }
 
 export default function NiyantraCheckpoint3D() {
-  const mountRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneThemeRefs = useRef<{
+    scene: THREE.Scene;
+    ringMeshes: { mesh: THREE.Mesh; name: string }[];
+    starMat: THREE.PointsMaterial;
+    portalMatLeft: THREE.MeshBasicMaterial;
+  } | null>(null);
+
   const [selectedAgent, setSelectedAgent] = useState<SelectedAgentInfo | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
-  const [activeStreamType, setActiveStreamType] = useState<'ALL' | 'PROMPT' | 'FILE' | 'USER'>('ALL');
-  const [simStats, setSimStats] = useState({ allowed: 1420, blocked: 384, reviewed: 98 });
+  const [simStats] = useState({ allowed: 1420, blocked: 384, reviewed: 98 });
   const [isWebGLError, setIsWebGLError] = useState(false);
+
+  useEffect(() => {
+    const refs = sceneThemeRefs.current;
+    if (!refs) return;
+    const isDark = theme === 'dark';
+    refs.scene.fog = new THREE.FogExp2(isDark ? 0x111111 : 0xffffff, 0.025);
+    refs.starMat.color.setHex(isDark ? 0x3f3f46 : 0xd4d4d8);
+    refs.portalMatLeft.color.setHex(isDark ? 0xa1a1aa : 0x6b7280);
+    const lightRingColors: Record<string, number> = {
+      Cut: 0x171717,
+      Hue: 0x3f3f46,
+      Nova: 0x52525b,
+      Echo: 0x71717a,
+      Flow: 0x171717,
+    };
+    const darkRingColors: Record<string, number> = {
+      Cut: 0xededed,
+      Hue: 0xd4d4d8,
+      Nova: 0xa1a1aa,
+      Echo: 0x71717a,
+      Flow: 0xededed,
+    };
+    refs.ringMeshes.forEach(({ mesh, name }) => {
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      mat.color.setHex(isDark ? darkRingColors[name] : lightRingColors[name]);
+    });
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -92,7 +128,7 @@ export default function NiyantraCheckpoint3D() {
 
     try {
       scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x130924, 0.035);
+      scene.fog = new THREE.FogExp2(0xffffff, 0.025);
 
       const width = canvas.clientWidth || 800;
       const height = canvas.clientHeight || 500;
@@ -110,25 +146,25 @@ export default function NiyantraCheckpoint3D() {
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      // Ambient & Directional Lights
-      const ambientLight = new THREE.AmbientLight(0x7c3aed, 0.6);
+      // Clean studio lighting on light canvas
+      const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
       scene.add(ambientLight);
 
-      const dirLight = new THREE.DirectionalLight(0x06b6d4, 1.2);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
       dirLight.position.set(5, 8, 5);
       scene.add(dirLight);
 
-      const purpleLight = new THREE.PointLight(0xa855f7, 2, 20);
-      purpleLight.position.set(0, 0, 2);
-      scene.add(purpleLight);
+      const fillLight = new THREE.PointLight(0xe5e7eb, 1.2, 24);
+      fillLight.position.set(0, 0, 4);
+      scene.add(fillLight);
 
-      // Central 5 Orbital Torus Rings
+      // Central 5 Orbital Torus Rings (Monochrome Architectural Scale)
       const ringConfigs = [
-        { name: 'Cut', radius: 1.6, tube: 0.035, color: 0x06b6d4, rotSpeed: 0.012 },
-        { name: 'Hue', radius: 2.1, tube: 0.035, color: 0x3b82f6, rotSpeed: -0.010 },
-        { name: 'Nova', radius: 2.6, tube: 0.035, color: 0xa855f7, rotSpeed: 0.008 },
-        { name: 'Echo', radius: 3.1, tube: 0.035, color: 0xec4899, rotSpeed: -0.006 },
-        { name: 'Flow', radius: 3.6, tube: 0.04, color: 0xf59e0b, rotSpeed: 0.005 }
+        { name: 'Cut', radius: 1.6, tube: 0.035, color: 0x171717, rotSpeed: 0.012 },
+        { name: 'Hue', radius: 2.1, tube: 0.035, color: 0x3f3f46, rotSpeed: -0.010 },
+        { name: 'Nova', radius: 2.6, tube: 0.035, color: 0x52525b, rotSpeed: 0.008 },
+        { name: 'Echo', radius: 3.1, tube: 0.035, color: 0x71717a, rotSpeed: -0.006 },
+        { name: 'Flow', radius: 3.6, tube: 0.04, color: 0x171717, rotSpeed: 0.005 }
       ];
 
       const ringMeshes: { mesh: THREE.Mesh; name: string; rotSpeed: number }[] = [];
@@ -137,10 +173,8 @@ export default function NiyantraCheckpoint3D() {
         const geo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 16, 64);
         const mat = new THREE.MeshStandardMaterial({
           color: cfg.color,
-          emissive: cfg.color,
-          emissiveIntensity: 0.7,
-          roughness: 0.2,
-          metalness: 0.8
+          roughness: 0.35,
+          metalness: 0.45
         });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.rotation.x = Math.PI / 2.3;
@@ -150,33 +184,33 @@ export default function NiyantraCheckpoint3D() {
       });
 
       // Left Emitter & Right Splitter Portals
-      const portalMatLeft = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, wireframe: true });
+      const portalMatLeft = new THREE.MeshBasicMaterial({ color: 0x6b7280, wireframe: true });
       const portalLeft = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.2, 32), portalMatLeft);
       portalLeft.position.set(-7, 0, 0);
       portalLeft.rotation.y = Math.PI / 3;
       scene.add(portalLeft);
 
       // 3 Output Gate Nodes on Right
-      // ALLOW node (Emerald)
+      // ALLOW node
       const allowNode = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.45),
-        new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.8 })
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.3, metalness: 0.2 })
       );
       allowNode.position.set(7.2, 0, 0);
       scene.add(allowNode);
 
-      // BLOCK node (Crimson with shield effect)
+      // BLOCK node
       const blockNode = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.45),
-        new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.9 })
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.2 })
       );
       blockNode.position.set(6.8, 2.6, 0);
       scene.add(blockNode);
 
-      // REVIEW node (Amber orbital ring)
+      // REVIEW node
       const reviewNode = new THREE.Mesh(
         new THREE.TorusGeometry(0.4, 0.08, 12, 24),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.3, metalness: 0.2 })
       );
       reviewNode.position.set(6.8, -2.6, 0);
       scene.add(reviewNode);
@@ -190,9 +224,9 @@ export default function NiyantraCheckpoint3D() {
       const cubeGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
       const sphereGeo = new THREE.SphereGeometry(0.12, 12, 12);
 
-      const promptMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
-      const fileMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
-      const userMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const promptMat = new THREE.MeshBasicMaterial({ color: 0x171717 });
+      const fileMat = new THREE.MeshBasicMaterial({ color: 0x6b7280 });
+      const userMat = new THREE.MeshBasicMaterial({ color: 0xa1a1aa });
 
       const createPath = (outcome: 'ALLOW' | 'BLOCK' | 'REVIEW'): THREE.CatmullRomCurve3 => {
         const start = new THREE.Vector3(-7, (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1.5);
@@ -243,16 +277,16 @@ export default function NiyantraCheckpoint3D() {
           outcome: pOutcome,
           outcomeColor:
             pOutcome === 'ALLOW'
-              ? new THREE.Color(0x10b981)
+              ? new THREE.Color(0x15803d)
               : pOutcome === 'BLOCK'
-              ? new THREE.Color(0xef4444)
-              : new THREE.Color(0xf59e0b)
+              ? new THREE.Color(0xdc2626)
+              : new THREE.Color(0xb45309)
         });
       }
 
-      // Background Starfield Grid
+      // Subtle architectural dot field
       const starGeo = new THREE.BufferGeometry();
-      const starCount = 350;
+      const starCount = 260;
       const starPositions = new Float32Array(starCount * 3);
       for (let i = 0; i < starCount * 3; i += 3) {
         starPositions[i] = (Math.random() - 0.5) * 35;
@@ -260,9 +294,19 @@ export default function NiyantraCheckpoint3D() {
         starPositions[i + 2] = (Math.random() - 0.5) * 20 - 5;
       }
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-      const starMat = new THREE.PointsMaterial({ color: 0x9333ea, size: 0.08, transparent: true, opacity: 0.7 });
+      const starMat = new THREE.PointsMaterial({ color: 0xd4d4d8, size: 0.08, transparent: true, opacity: 0.8 });
       const stars = new THREE.Points(starGeo, starMat);
       scene.add(stars);
+
+      sceneThemeRefs.current = { scene, ringMeshes, starMat, portalMatLeft };
+      if (themeRef.current === 'dark') {
+        scene.fog = new THREE.FogExp2(0x111111, 0.025);
+        starMat.color.setHex(0x3f3f46);
+        portalMatLeft.color.setHex(0xa1a1aa);
+        ringMeshes.forEach(({ mesh }) => {
+          (mesh.material as THREE.MeshStandardMaterial).color.setHex(0xd4d4d8);
+        });
+      }
 
       // Raycasting for Ring Click/Hover
       const raycaster = new THREE.Raycaster();
@@ -332,12 +376,13 @@ export default function NiyantraCheckpoint3D() {
           if (p.t > 0.5) {
             mat.color.lerp(p.outcomeColor, 0.08);
           } else {
+            const isDark = themeRef.current === 'dark';
             const originalColor =
               p.type === 'PROMPT'
-                ? new THREE.Color(0x06b6d4)
+                ? new THREE.Color(isDark ? 0xededed : 0x171717)
                 : p.type === 'FILE'
-                ? new THREE.Color(0xa855f7)
-                : new THREE.Color(0xffffff);
+                ? new THREE.Color(isDark ? 0xa1a1aa : 0x6b7280)
+                : new THREE.Color(isDark ? 0x71717a : 0xa1a1aa);
             mat.color.lerp(originalColor, 0.1);
           }
         });
@@ -360,81 +405,121 @@ export default function NiyantraCheckpoint3D() {
   }, []);
 
   return (
-    <div className="relative w-full h-[640px] rounded-3xl overflow-hidden border border-surface-border bg-background shadow-2xl">
-      {/* 3D WebGL Canvas */}
-      <canvas ref={canvasRef} className="w-full h-full cursor-pointer" />
+    <div className="w-full rounded-md overflow-hidden border border-border bg-surface shadow-hairline">
+      <div className="relative w-full h-[360px] sm:h-[480px] md:h-[540px]">
+        {/* 3D WebGL Canvas */}
+        <canvas ref={canvasRef} className="w-full h-full cursor-pointer block" />
 
-      {/* Fallback if WebGL fails */}
-      {isWebGLError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-background/95 text-center">
-          <Shield className="w-16 h-16 text-niyantra-cyan mb-4 animate-pulse" />
-          <h3 className="text-xl font-bold text-white mb-2">Niyantra Orbital Checkpoint</h3>
-          <p className="text-gray-400 max-w-md text-sm mb-6">
-            Interactive canvas fallback: 5 specialist agents inspecting PROMPT, FILE, and USER identity streams.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {Object.values(AGENT_DETAILS).map((agent) => (
+        {/* Fallback if WebGL fails */}
+        {isWebGLError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-surface text-center">
+            <Shield className="w-12 h-12 text-foreground mb-4" />
+            <h3 className="text-xl font-normal text-foreground mb-2">Niyantra Orbital Checkpoint</h3>
+            <p className="text-secondary max-w-md text-sm mb-6">
+              Interactive canvas fallback: 5 specialist agents inspecting PROMPT, FILE, and USER identity streams.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {Object.values(AGENT_DETAILS).map((agent) => (
+                <button
+                  key={agent.name}
+                  onClick={() => setSelectedAgent(agent)}
+                  className="px-4 py-2 rounded-full text-xs font-medium border border-border bg-surface-subtle text-foreground hover:border-foreground transition"
+                >
+                  {agent.name}: {agent.fullName.split(' ')[1]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Top HUD Overlay: Live Stream Telemetry */}
+        <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="flex items-center gap-2 bg-surface/95 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border pointer-events-auto max-w-full">
+            <div className="w-2 h-2 rounded-full bg-[#15803d] dark:bg-emerald-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-medium text-foreground truncate">
+              Live Governance Gateway Active
+            </span>
+            <span className="text-xs text-border hidden sm:inline">|</span>
+            <span className="text-xs text-secondary font-mono hidden sm:inline">0 Uploaded Files Executed</span>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 pointer-events-auto">
+            <div className="flex items-center gap-1.5 bg-surface/95 backdrop-blur-sm px-3 py-1 rounded-full border border-border text-xs text-foreground">
+              <span className="w-2 h-2 rounded-full bg-foreground" />
+              <span>Prompt</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-surface/95 backdrop-blur-sm px-3 py-1 rounded-full border border-border text-xs text-foreground">
+              <span className="w-2 h-2 rounded-full bg-secondary" />
+              <span>File (21 Exts)</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-surface/95 backdrop-blur-sm px-3 py-1 rounded-full border border-border text-xs text-foreground">
+              <span className="w-2 h-2 rounded-full bg-zinc-400" />
+              <span>Identity</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Selected Agent Telemetry Modal Overlay */}
+        {selectedAgent && (
+          <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-auto sm:w-96 max-h-[82%] overflow-y-auto bg-surface border border-border rounded-md p-4 sm:p-5 shadow-soft z-30 text-left">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-2.5 h-2.5 rounded-full bg-foreground shrink-0" />
+                <h4 className="text-sm font-medium text-foreground truncate">{selectedAgent.fullName}</h4>
+              </div>
               <button
-                key={agent.name}
-                onClick={() => setSelectedAgent(agent)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold border transition"
-                style={{ borderColor: agent.color, color: agent.color, backgroundColor: `${agent.color}15` }}
+                onClick={() => setSelectedAgent(null)}
+                aria-label="Close agent telemetry"
+                className="text-secondary hover:text-foreground text-xs px-2 py-1 rounded bg-surface-subtle border border-border transition shrink-0"
               >
-                {agent.name}: {agent.fullName.split(' ')[1]}
+                ✕
               </button>
-            ))}
-          </div>
-        </div>
-      )}
+            </div>
 
-      {/* Top HUD Overlay: Live Stream Telemetry */}
-      <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="flex items-center gap-3 bg-surface-card/90 backdrop-blur-md px-4 py-2 rounded-2xl border border-surface-border pointer-events-auto">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-          <span className="text-xs font-mono font-medium text-emerald-400 uppercase tracking-widest">
-            LIVE GOVERNANCE GATEWAY ACTIVE
-          </span>
-          <span className="text-xs text-gray-500">|</span>
-          <span className="text-xs text-gray-400 font-mono">0 Uploaded Files Executed</span>
-        </div>
+            <p className="text-xs text-secondary mb-4 leading-relaxed">{selectedAgent.description}</p>
 
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="flex items-center gap-1 bg-surface-card/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-surface-border text-xs">
-            <span className="w-2 h-2 rounded-full bg-niyantra-cyan" />
-            <span className="text-gray-300">Prompt</span>
+            <div className="space-y-2 mb-4">
+              <span className="text-[11px] font-medium text-secondary block">
+                Autonomous Checkpoint Rules
+              </span>
+              {selectedAgent.checks.map((chk, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-2 text-xs text-foreground bg-surface-subtle px-3 py-1.5 rounded border border-border"
+                >
+                  <div className="w-1.5 h-1.5 rounded-full bg-foreground shrink-0" />
+                  <span>{chk}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-border text-[11px] font-mono text-secondary">
+              <span>Status: <strong className="text-[#15803d] dark:text-emerald-400 font-medium">ACTIVE CHECKPOINT</strong></span>
+              <span>Latency: &lt; 2.4ms</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1 bg-surface-card/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-surface-border text-xs">
-            <span className="w-2 h-2 rounded-full bg-niyantra-violet" />
-            <span className="text-gray-300">File (21 Exts)</span>
-          </div>
-          <div className="flex items-center gap-1 bg-surface-card/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-surface-border text-xs">
-            <span className="w-2 h-2 rounded-full bg-white" />
-            <span className="text-gray-300">Identity</span>
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Bottom HUD: 5 Agent Ring Quick-Selector Pills */}
-      <div className="absolute bottom-4 left-4 right-4 flex flex-col md:flex-row items-center justify-between gap-3 pointer-events-none">
-        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
-          <span className="text-xs font-mono text-gray-400 mr-1 hidden sm:inline">Inspect Agent:</span>
+      {/* Responsive Footer Bar: 5 Agent Ring Quick-Selector Pills & Outcomes */}
+      <div className="border-t border-border bg-surface-subtle px-3 sm:px-4 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span className="text-xs font-medium text-secondary mr-1 hidden sm:inline">Inspect Agent:</span>
           {Object.values(AGENT_DETAILS).map((agent) => {
             const isSelected = selectedAgent?.name === agent.name;
             return (
               <button
                 key={agent.name}
                 onClick={() => setSelectedAgent(isSelected ? null : agent)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all flex items-center gap-1.5 backdrop-blur-md ${
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 border ${
                   isSelected
-                    ? 'ring-2 ring-white text-white shadow-lg scale-105'
-                    : 'bg-surface-card/85 text-gray-300 hover:text-white border border-surface-border'
+                    ? 'bg-accent text-accent-foreground border-accent'
+                    : 'bg-surface text-foreground border-border hover:border-foreground/50'
                 }`}
-                style={{
-                  borderColor: isSelected ? agent.color : undefined,
-                  backgroundColor: isSelected ? `${agent.color}35` : undefined
-                }}
               >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: agent.color }} />
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-accent-foreground' : 'bg-foreground'}`}
+                />
                 <span>{agent.name}</span>
               </button>
             );
@@ -442,63 +527,20 @@ export default function NiyantraCheckpoint3D() {
         </div>
 
         {/* Live Policy Outcome Badges */}
-        <div className="flex items-center gap-2 pointer-events-auto bg-surface-card/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-surface-border">
-          <div className="flex items-center gap-1 text-xs font-mono text-emerald-400">
-            <span className="font-bold">ALLOW</span> ({simStats.allowed})
+        <div className="flex flex-wrap items-center gap-2.5 bg-surface px-3.5 py-1.5 rounded-full border border-border text-xs font-mono">
+          <div className="flex items-center gap-1 text-[#15803d] dark:text-emerald-400">
+            <span className="font-medium">ALLOW</span> ({simStats.allowed})
           </div>
-          <span className="text-gray-600">·</span>
-          <div className="flex items-center gap-1 text-xs font-mono text-niyantra-crimson">
-            <span className="font-bold">BLOCK</span> ({simStats.blocked})
+          <span className="text-border">·</span>
+          <div className="flex items-center gap-1 text-[#dc2626] dark:text-red-400">
+            <span className="font-medium">BLOCK</span> ({simStats.blocked})
           </div>
-          <span className="text-gray-600">·</span>
-          <div className="flex items-center gap-1 text-xs font-mono text-niyantra-amber">
-            <span className="font-bold">REVIEW</span> ({simStats.reviewed})
+          <span className="text-border">·</span>
+          <div className="flex items-center gap-1 text-[#b45309] dark:text-amber-400">
+            <span className="font-medium">REVIEW</span> ({simStats.reviewed})
           </div>
         </div>
       </div>
-
-      {/* Selected Agent Telemetry Modal Overlay */}
-      {selectedAgent && (
-        <div className="absolute top-16 right-4 w-96 max-w-[calc(100vw-2rem)] bg-surface-card/95 backdrop-blur-xl border border-surface-border rounded-2xl p-5 shadow-2xl z-30 animate-in fade-in slide-in-from-right duration-200">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2.5">
-              <div
-                className="w-3.5 h-3.5 rounded-full shadow-lg"
-                style={{ backgroundColor: selectedAgent.color, boxShadow: `0 0 12px ${selectedAgent.color}` }}
-              />
-              <h4 className="text-base font-bold text-white font-mono">{selectedAgent.fullName}</h4>
-            </div>
-            <button
-              onClick={() => setSelectedAgent(null)}
-              className="text-gray-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-surface-hover transition"
-            >
-              ✕
-            </button>
-          </div>
-
-          <p className="text-xs text-gray-300 mb-4 leading-relaxed">{selectedAgent.description}</p>
-
-          <div className="space-y-2 mb-4">
-            <span className="text-[11px] font-mono text-gray-400 uppercase tracking-wider">
-              Autonomous Checkpoint Rules:
-            </span>
-            {selectedAgent.checks.map((chk, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2 text-xs text-gray-200 bg-background/60 px-3 py-1.5 rounded-lg border border-surface-border/50"
-              >
-                <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: selectedAgent.color }} />
-                <span>{chk}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between pt-3 border-t border-surface-border/60 text-[11px] font-mono text-gray-400">
-            <span>Status: <strong className="text-emerald-400">ACTIVE CHECKPOINT</strong></span>
-            <span>Latency: &lt; 2.4ms</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

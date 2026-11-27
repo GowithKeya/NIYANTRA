@@ -2,108 +2,128 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Shield, ArrowRight, Zap, CheckCircle2, Lock, Eye, Globe, Terminal, FileCode, Users } from 'lucide-react';
+import { ArrowRight, Zap, CheckCircle2, Lock, Eye } from 'lucide-react';
 import NiyantraCheckpoint3D from '@/components/canvas/NiyantraCheckpoint3D';
-import FieldEvidenceTimeline from '@/components/landing/FieldEvidenceTimeline';
-import ChatbotVsNiyantra from '@/components/landing/ChatbotVsNiyantra';
 
 export default function LandingPage() {
   return (
-    <div className="w-full flex flex-col items-center">
+    <div className="w-full flex flex-col items-center bg-background">
       {/* Hero Section */}
-      <section className="w-full pt-12 pb-16 px-4 max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Top Eyebrow Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-niyantra-cyan/10 border border-niyantra-cyan/30 text-niyantra-cyan text-xs font-mono mb-6 shadow-lg shadow-cyan-500/10">
-          <span className="w-2 h-2 rounded-full bg-niyantra-cyan animate-ping" />
-          <span className="font-semibold uppercase tracking-wider">
-            Autonomous AI Security & Action Governance Prototype
-          </span>
+      <section className="w-full pt-12 sm:pt-20 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
+        {/* Top Eyebrow Chip */}
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-secondary text-xs font-medium mb-6 sm:mb-8 max-w-full">
+          <span className="w-1.5 h-1.5 rounded-full bg-foreground shrink-0" />
+          <span className="truncate">Autonomous AI Security &amp; Action Governance Prototype</span>
         </div>
 
         {/* Main Headline */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white max-w-5xl leading-[1.1] mb-6">
-          Pre-Flight Policy Checkpoint For{' '}
-          <span className="bg-gradient-to-r from-niyantra-cyan via-niyantra-violet to-niyantra-purple bg-clip-text text-transparent">
-            Autonomous Agent Actions
-          </span>
+        <h1 className="text-3xl sm:text-5xl md:text-[64px] font-normal tracking-[-0.03em] md:tracking-[-0.06em] text-foreground max-w-4xl leading-[1.08] md:leading-[1.05] mb-5 sm:mb-6">
+          Pre-Flight Policy Checkpoint For Autonomous Agent Actions
         </h1>
 
         {/* Subtitle */}
-        <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mb-8 leading-relaxed">
-          Inspect artifacts before deployment and check proposed agent tool actions against <strong className="text-white">identity, prompt intent, data sensitivity, and destination</strong> before execution.
+        <p className="text-base sm:text-lg md:text-2xl font-normal tracking-[-0.02em] md:tracking-[-0.04em] text-secondary max-w-3xl mb-8 sm:mb-10 leading-relaxed">
+          Inspect artifacts before deployment and check proposed agent tool actions against{' '}
+          <span className="text-foreground">identity, prompt intent, data sensitivity, and destination</span>{' '}
+          before execution.
         </p>
 
         {/* Dual CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-14">
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-12 sm:mb-16">
           <Link
             href="/dashboard"
-            className="px-8 py-4 rounded-2xl bg-gradient-to-r from-niyantra-cyan via-niyantra-violet to-niyantra-purple text-white font-bold text-sm tracking-wide shadow-xl hover:shadow-cyan-500/25 hover:scale-[1.02] transition-all flex items-center gap-2"
+            className="h-10 px-5 rounded-full bg-accent text-accent-foreground hover:bg-accent-hover font-medium text-sm transition flex items-center justify-center gap-2"
           >
             <span>Launch Dual-Checkpoint Workspace</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
 
           <Link
             href="/dashboard?tab=checkpoint2"
-            className="px-8 py-4 rounded-2xl bg-surface-card hover:bg-surface-hover text-gray-200 border border-surface-border font-bold text-sm tracking-wide transition flex items-center gap-2"
+            className="h-10 px-5 rounded-full bg-surface hover:bg-surface-hover text-foreground border border-border font-medium text-sm transition flex items-center justify-center gap-2"
           >
-            <Zap className="w-4 h-4 text-niyantra-amber" />
+            <Zap className="w-4 h-4 text-foreground shrink-0" />
             <span>Simulate Intent Laundering</span>
           </Link>
         </div>
 
         {/* 3D Checkpoint Pipeline Interactive Canvas */}
-        <div className="w-full mb-12">
-          <div className="flex items-center justify-between mb-3 px-2 text-xs font-mono text-gray-400">
+        <div className="w-full mb-10 sm:mb-14">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1 text-xs font-medium text-secondary text-left">
             <span>Live Interactive 3D Model: Counter-Rotating 5-Agent Orbital Gate</span>
-            <span className="hidden sm:inline text-niyantra-cyan">Click any ring to inspect agent telemetry</span>
+            <span className="hidden sm:inline text-foreground">Click any ring to inspect agent telemetry</span>
           </div>
           <NiyantraCheckpoint3D />
         </div>
 
         {/* Core Guarantees Banner */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-          <div className="p-5 rounded-2xl bg-surface-card border border-surface-border">
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono font-bold mb-1">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>0 UPLOADED FILES EXECUTED</span>
+        <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-left mb-12 sm:mb-16">
+          <div className="p-5 rounded-md bg-surface border border-border">
+            <div className="flex items-center gap-2 text-foreground text-xs font-medium mb-2">
+              <CheckCircle2 className="w-4 h-4 text-[#15803d] dark:text-emerald-400 shrink-0" />
+              <span>0 Uploaded Files Executed</span>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-sm text-secondary leading-relaxed">
               Artifact review parses 21 formats via pure static text/AST memory decoding. Untrusted code is never run.
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-surface-card border border-surface-border">
-            <div className="flex items-center gap-2 text-niyantra-cyan text-xs font-mono font-bold mb-1">
-              <Eye className="w-4 h-4" />
-              <span>INTENT LAUNDERING INTERCEPTION</span>
+          <div className="p-5 rounded-md bg-surface border border-border">
+            <div className="flex items-center gap-2 text-foreground text-xs font-medium mb-2">
+              <Eye className="w-4 h-4 text-foreground shrink-0" />
+              <span>Intent Laundering Interception</span>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-sm text-secondary leading-relaxed">
               Catches destructive commands cloaked in benign tools (e.g. DROP TABLE inside document_search).
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-surface-card border border-surface-border">
-            <div className="flex items-center gap-2 text-niyantra-violet text-xs font-mono font-bold mb-1">
-              <Lock className="w-4 h-4" />
-              <span>IMMUTABLE HITL AUDIT LEDGER</span>
+          <div className="p-5 rounded-md bg-surface border border-border">
+            <div className="flex items-center gap-2 text-foreground text-xs font-medium mb-2">
+              <Lock className="w-4 h-4 text-foreground shrink-0" />
+              <span>Immutable HITL Audit Ledger</span>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-sm text-secondary leading-relaxed">
               Generates cryptographic SHA action fingerprints and four-eyes escalation queues for Flow approvals.
             </p>
           </div>
         </div>
+
+        {/* Clean Exploration Strip */}
+        <div className="w-full p-5 sm:p-6 rounded-md bg-surface border border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-left">
+          <div>
+            <h2 className="text-base sm:text-lg font-medium text-foreground">
+              Explore the Architecture &amp; Field Evidence
+            </h2>
+            <p className="text-xs sm:text-sm text-secondary mt-1">
+              See what NIYANTRA solves, review documented AI agent incidents, or launch the dual-checkpoint workspace.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/solution"
+              className="h-9 px-4 rounded-full bg-surface-subtle border border-border text-foreground hover:border-foreground/50 text-xs font-medium transition flex items-center gap-1.5"
+            >
+              <span>Read Solution</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              href="/field-evidence"
+              className="h-9 px-4 rounded-full bg-surface-subtle border border-border text-foreground hover:border-foreground/50 text-xs font-medium transition flex items-center gap-1.5"
+            >
+              <span>Field Evidence</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              href="/dashboard"
+              className="h-9 px-4 rounded-full bg-accent text-accent-foreground hover:bg-accent-hover text-xs font-medium transition flex items-center gap-1.5"
+            >
+              <span>Open Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
       </section>
-
-      {/* Field Evidence Timeline Section */}
-      <div id="evidence" className="w-full border-t border-surface-border/60 bg-surface-card/20">
-        <FieldEvidenceTimeline />
-      </div>
-
-      {/* Architectural Differentiation Section */}
-      <div className="w-full border-t border-surface-border/60">
-        <ChatbotVsNiyantra />
-      </div>
     </div>
   );
 }
