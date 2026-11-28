@@ -24,6 +24,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "cn": [
+        "./components/ui/cn"
       ]
     },
     "target": "ES2017"

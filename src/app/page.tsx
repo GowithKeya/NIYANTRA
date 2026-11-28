@@ -13,7 +13,7 @@ export default function LandingPage() {
         {/* Top Eyebrow Chip */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-secondary text-xs font-medium mb-6 sm:mb-8 max-w-full">
           <span className="w-1.5 h-1.5 rounded-full bg-foreground shrink-0" />
-          <span className="truncate">Autonomous AI Security &amp; Action Governance Prototype</span>
+          <span className="truncate">An AI Security &amp; Action Governance Prototype</span>
         </div>
 
         {/* Main Headline */}
