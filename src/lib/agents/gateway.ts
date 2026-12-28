@@ -7,7 +7,8 @@ import { evaluateFlowReview } from './flow-review';
 import { calculateRiskIndex, SeverityLevel } from '../scanner/risk-calculator';
 
 export async function evaluateActionGateway(
-  input: ActionGatewayInput
+  input: ActionGatewayInput,
+  options: { recordAudit?: boolean } = {}
 ): Promise<ActionGatewayDecision> {
   // Step 1: Run Cut (Access Boundaries & RBAC)
   const cutTrace = evaluateCutAccess(input.identity, input.proposedTool, input.originalIntent);
@@ -24,7 +25,7 @@ export async function evaluateActionGateway(
   // Step 5: Run Flow (Human Review & Approvals HITL Queue)
   const { flowTrace, overallStatus, primaryReason, auditRecord } = evaluateFlowReview(
     { Cut: cutTrace, Hue: hueTrace, Nova: novaTrace, Echo: echoTrace },
-    input
+    input, options.recordAudit !== false
   );
 
   // Calculate composite risk score for the action

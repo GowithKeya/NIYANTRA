@@ -1,8 +1,10 @@
+import { isPublicDemo } from '@/lib/demo-mode';
 import { NextRequest, NextResponse } from 'next/server';
 import { evaluateActionGateway, updateFlowApproval, getAuditLogStore } from '@/lib/agents/gateway';
 import { ActionGatewayInput } from '@/lib/agents/types';
 
 export async function POST(req: NextRequest) {
+  if (isPublicDemo()) return NextResponse.json({ error: 'Public demo runs sample evaluations only in your browser.' }, { status: 403 });
   try {
     const body: ActionGatewayInput = await req.json();
 
@@ -25,6 +27,7 @@ export async function POST(req: NextRequest) {
 
 // Flow HITL queue management (Approve or Reject review items)
 export async function PATCH(req: NextRequest) {
+  if (isPublicDemo()) return NextResponse.json({ error: 'Public demo runs sample evaluations only in your browser.' }, { status: 403 });
   try {
     const { auditId, action, actorName, rejectionReason } = await req.json();
 
@@ -53,6 +56,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function GET() {
+  if (isPublicDemo()) return NextResponse.json({ error: 'Public demo runs sample evaluations only in your browser.' }, { status: 403 });
   const history = getAuditLogStore();
   return NextResponse.json({ auditTrail: history });
 }

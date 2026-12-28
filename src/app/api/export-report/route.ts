@@ -1,8 +1,10 @@
+import { isPublicDemo } from '@/lib/demo-mode';
 import { NextRequest, NextResponse } from 'next/server';
 import { ArtifactInspectionResult } from '@/lib/scanner/artifact-engine';
 import { buildSarifReport, buildMarkdownReport } from '@/lib/scanner/sarif-builder';
 
 export async function POST(req: NextRequest) {
+  if (isPublicDemo()) return NextResponse.json({ error: 'Public demo runs sample evaluations only in your browser.' }, { status: 403 });
   try {
     const { result, format } = (await req.json()) as {
       result: ArtifactInspectionResult;

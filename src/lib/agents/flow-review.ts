@@ -30,7 +30,8 @@ export function evaluateFlowReview(
     Nova: AgentEvaluationTrace;
     Echo: AgentEvaluationTrace;
   },
-  input: ActionGatewayInput
+  input: ActionGatewayInput,
+  recordAudit = true
 ): {
   flowTrace: AgentEvaluationTrace;
   overallStatus: PolicyDecisionStatus;
@@ -86,7 +87,7 @@ export function evaluateFlowReview(
   };
 
   // Prepend to audit store
-  AUDIT_LOG_STORE.unshift(auditRecord);
+  if (recordAudit) AUDIT_LOG_STORE.unshift(auditRecord);
 
   return {
     flowTrace,

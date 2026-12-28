@@ -5,6 +5,8 @@ import './globals.css';
 import { ShieldCheck } from 'lucide-react';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import SiteHeader from '@/components/layout/SiteHeader';
+import PublicDemo from '@/components/workbench/PublicDemo';
+import { isPublicDemo } from '@/lib/demo-mode';
 import { RISK_INDEX_DISCLAIMER } from '@/lib/scanner/risk-calculator';
 
 const geistSans = Geist({
@@ -37,6 +39,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const demoMode = isPublicDemo();
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
@@ -44,13 +47,13 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-background text-foreground font-sans antialiased flex flex-col selection:bg-accent selection:text-accent-foreground">
         <ThemeProvider>
-          <SiteHeader />
+          <SiteHeader demoMode={demoMode} />
 
           {/* Main Content */}
-          <main className="flex-1 min-w-0">{children}</main>
+          <main className="flex-1 min-w-0">{demoMode ? <PublicDemo /> : children}</main>
 
           {/* Footer */}
-          <footer className="border-t border-border bg-surface text-xs text-secondary">
+          {demoMode ? <footer className="border-t border-border bg-surface text-xs text-secondary"><div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row justify-between gap-3"><span>NIYANTRA · Public research-prototype showcase.</span><span>No real actions, data uploads, API keys or shared approvals.</span></div></footer> : <footer className="border-t border-border bg-surface text-xs text-secondary">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {/* Column 1: Brand & Guarantee */}
               <div className="space-y-3">
@@ -136,7 +139,7 @@ export default function RootLayout({
                 <span className="font-mono shrink-0">NIYANTRA Action Governance Prototype</span>
               </div>
             </div>
-          </footer>
+          </footer>}
         </ThemeProvider>
       </body>
     </html>

@@ -1,8 +1,10 @@
+import { isPublicDemo } from '@/lib/demo-mode';
 import { NextRequest, NextResponse } from 'next/server';
 import { inspectArtifact } from '@/lib/scanner/artifact-engine';
 import { validateFileType } from '@/lib/scanner/file-registry';
 
 export async function POST(req: NextRequest) {
+  if (isPublicDemo()) return NextResponse.json({ error: 'Public demo runs sample evaluations only in your browser.' }, { status: 403 });
   try {
     const contentType = req.headers.get('content-type') || '';
 

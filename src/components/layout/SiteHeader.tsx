@@ -12,7 +12,8 @@ const NAV_ITEMS = [
   { href: '/field-evidence', label: 'Field Evidence' },
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({ demoMode = false }: { demoMode?: boolean }) {
+  const navItems = demoMode ? [{ href: '/', label: 'Overview' }, { href: '/action-gateway', label: 'Action samples' }, { href: '/artifact-review', label: 'Artifact samples' }] : NAV_ITEMS;
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -35,7 +36,7 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-sm font-medium rounded-full border border-border bg-surface-subtle px-4 py-1.5">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
@@ -79,8 +80,8 @@ export default function SiteHeader() {
             className="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full text-xs sm:text-sm font-medium bg-accent text-accent-foreground hover:bg-accent-hover transition flex items-center gap-1.5 whitespace-nowrap"
           >
             <Activity className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Open Dashboard</span>
-            <span className="sm:hidden">Dashboard</span>
+            <span className="hidden sm:inline">{demoMode ? 'Open demo' : 'Open Dashboard'}</span>
+            <span className="sm:hidden">{demoMode ? 'Demo' : 'Dashboard'}</span>
           </Link>
 
           <button
@@ -101,7 +102,7 @@ export default function SiteHeader() {
           aria-label="Mobile navigation"
           className="md:hidden border-t border-border bg-surface px-4 sm:px-6 py-3 space-y-1 shadow-soft"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
